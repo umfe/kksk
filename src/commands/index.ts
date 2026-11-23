@@ -6,8 +6,7 @@ export function createProgram(): Command {
   const program = new Command()
     .name("kksk")
     .description(description)
-    .version(version)
-    .configureHelp({ sortSubcommands: true });
+    .version(version);
 
   program.addCommand(createSkCommand());
 
