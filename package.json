@@ -1,0 +1,19 @@
+{
+  "name": "kksk",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsup"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.18.2",
+  "devDependencies": {
+    "tslib": "^2.9.1",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2"
+  }
+}
