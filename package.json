@@ -1,19 +1,38 @@
 {
   "name": "kksk",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsup"
+  "description": "A modular command-line tool.",
+  "type": "commonjs",
+  "bin": {
+    "kksk": "dist/cli.js"
   },
-  "keywords": [],
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test",
+    "check": "npm run typecheck && npm test",
+    "prepack": "npm run check"
+  },
+  "keywords": [
+    "cli",
+    "kksk"
+  ],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.18.2",
   "devDependencies": {
-    "tslib": "^2.9.1",
+    "@types/node": "^20.19.43",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "commander": "^14.0.3"
   }
 }
