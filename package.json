@@ -6,6 +6,12 @@
 	"bin": {
 		"kksk": "dist/cli.js"
 	},
+	"exports": {
+		"./cfst": {
+			"types": "./dist/types/index.d.ts",
+			"default": "./dist/cfst.js"
+		}
+	},
 	"files": [
 		"dist"
 	],
@@ -13,7 +19,7 @@
 		"node": ">=20"
 	},
 	"scripts": {
-		"build": "tsup",
+		"build": "tsup && tsc -p tsconfig.build.json",
 		"dev": "tsup --watch",
 		"typecheck": "tsc --noEmit",
 		"test": "npm run build && node --test",

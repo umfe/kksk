@@ -1,5 +1,6 @@
 import { Command } from "commander";
 import { description, version } from "../../package.json";
+import { createCfstCommand } from "./cfst";
 import { createSkCommand } from "./sk";
 
 export function createProgram(): Command {
@@ -9,6 +10,7 @@ export function createProgram(): Command {
     .version(version);
 
   program.addCommand(createSkCommand());
+  program.addCommand(createCfstCommand());
 
   return program;
 }

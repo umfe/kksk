@@ -11,11 +11,15 @@ const packageJson = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
 );
 
-function runCli(args, cwd = projectRoot) {
-  const result = spawnSync(process.execPath, [cliPath, ...args], {
+function runCli(args, cwd = projectRoot, testMode) {
+  const nodeArgs = testMode
+    ? ["--require", fileURLToPath(new URL("./fixtures/cfst-cli.cjs", import.meta.url))]
+    : [];
+  const result = spawnSync(process.execPath, [...nodeArgs, cliPath, ...args], {
     cwd,
     encoding: "utf8",
     timeout: 10_000,
+    env: testMode ? { ...process.env, CFST_TEST_MODE: testMode } : process.env,
   });
   assert.ifError(result.error);
   return result;
@@ -58,6 +62,42 @@ test("root help lists commands and version option", () => {
   assert.match(result.stdout, /Usage: kksk/);
   assert.match(result.stdout, /--version/);
   assert.match(result.stdout, /sk\s+Print sk\./);
+  assert.match(result.stdout, /cfst \[options\]\s+Find usable Cloudflare IPv4 addresses\./);
+});
+
+test("cfst help lists all agreed options without starting any probes", () => {
+  const result = runCli(["cfst", "--help"]);
+  assertSuccess(result);
+  assert.match(result.stdout, /Usage: kksk cfst/);
+  for (const option of [
+    "--min-delay", "--max-delay", "--max-loss", "--min-speed", "--count",
+    "--concurrency", "--download-concurrency", "--ip-only",
+  ]) {
+    assert.ok(result.stdout.includes(option));
+  }
+  assert.match(result.stdout, /0\.99/);
+  assert.match(result.stdout, /200/);
+  assert.doesNotMatch(result.stdout, /--httping|--cfcolo/);
+});
+
+test("cfst invalid options fail before any network activity", () => {
+  for (const args of [
+    ["--min-delay", "-1"],
+    ["--min-delay", "201", "--max-delay", "200"],
+    ["--max-loss", "1.01"],
+    ["--min-speed", "-1"],
+    ["--count", "0"],
+    ["--concurrency", "0"],
+    ["--download-concurrency", "1.5"],
+    ["--min-speed", "not-a-number"],
+  ]) {
+    const result = runCli(["cfst", ...args]);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.doesNotMatch(result.stderr, /TCP:|Download:/);
+  }
+  assertFailure(runCli(["cfst", "--httping"]), /unknown option '--httping'/);
+  assertFailure(runCli(["cfst", "extra"]), /too many arguments/);
 });
 
 test("sk help does not execute the command", () => {
@@ -65,6 +105,37 @@ test("sk help does not execute the command", () => {
   assertSuccess(result);
   assert.match(result.stdout, /Usage: kksk sk/);
   assert.notEqual(result.stdout, "sk\n");
+});
+
+test("cfst writes detailed results to stdout and progress only to stderr", () => {
+  const result = runCli(["cfst"], projectRoot, "full");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /IP\s+Sent\s+Received\s+Success\s+Loss\s+Avg\(ms\)\s+Speed\(MB\/s\)/);
+  assert.match(result.stdout, /\d+\.\d+\.\d+\.\d+\s+4\s+4\s+100%\s+0%/);
+  assert.match(result.stderr, /TCP:.*5956/);
+  assert.match(result.stderr, /Download:/);
+  assert.doesNotMatch(result.stdout, /TCP:|Download:/);
+  assert.doesNotMatch(result.stderr, /MaxListenersExceededWarning/);
+});
+
+test("cfst IP-only output contains the requested number of addresses", () => {
+  const result = runCli(["cfst", "--count", "3", "--ip-only"], tmpdir(), "full");
+  assert.equal(result.status, 0, result.stderr);
+  const ips = result.stdout.trim().split("\n");
+  assert.equal(ips.length, 3);
+  assert.equal(new Set(ips).size, 3);
+  assert.ok(ips.every((ip) => /^\d+\.\d+\.\d+\.\d+$/.test(ip)));
+});
+
+test("cfst partial results exit successfully while no results exit with code one", () => {
+  const partial = runCli(["cfst", "--count", "3", "--ip-only"], projectRoot, "partial");
+  assert.equal(partial.status, 0, partial.stderr);
+  assert.equal(partial.stdout.trim().split("\n").length, 1);
+
+  const empty = runCli(["cfst", "--ip-only"], projectRoot, "empty");
+  assert.equal(empty.status, 1);
+  assert.equal(empty.stdout, "");
+  assert.match(empty.stderr, /No IP addresses met the conditions/);
 });
 
 test("help command shows subcommand help", () => {
