@@ -31,7 +31,7 @@ test("CFST defaults match the agreed thresholds and concurrency", () => {
     minDelay: 0,
     maxDelay: 9999,
     maxLoss: 0.99,
-    minSpeed: 5,
+    minSpeed: 0.005,
     count: 1,
     concurrency: 200,
     downloadConcurrency: 1,
@@ -136,7 +136,7 @@ test("downloads follow TCP rank and final sorting prioritizes success then laten
   assert.deepEqual(result.ips, ["10.0.0.4", "10.0.0.3", "10.0.0.1", "10.0.0.2"]);
 });
 
-test("failed and slow downloads are skipped and an exact threshold is accepted", async () => {
+test("failed and slow downloads are skipped and the exact default threshold is accepted", async () => {
   const candidates = ["10.0.0.1", "10.0.0.2", "10.0.0.3", "10.0.0.4"];
   const downloaded = [];
   const result = await runCfst(candidates, {}, {
@@ -144,7 +144,7 @@ test("failed and slow downloads are skipped and an exact threshold is accepted",
     download: async (ip) => {
       downloaded.push(ip);
       if (ip.endsWith("1")) return null;
-      return download(ip.endsWith("2") ? 4.99 : 5);
+      return download(ip.endsWith("2") ? 0.0049 : 0.005);
     },
   });
   assert.deepEqual(downloaded, candidates.slice(0, 3));

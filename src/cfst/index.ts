@@ -25,7 +25,7 @@ export const DEFAULT_CFST_OPTIONS = {
   minDelay: 0,
   maxDelay: 9999,
   maxLoss: 0.99,
-  minSpeed: 5,
+  minSpeed: 0.005,
   count: 1,
   concurrency: 200,
   downloadConcurrency: 1,

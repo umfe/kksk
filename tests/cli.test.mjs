@@ -77,6 +77,7 @@ test("cfst help lists all agreed options without starting any probes", () => {
     assert.ok(result.stdout.includes(option));
   }
   assert.match(result.stdout, /0\.99/);
+  assert.match(result.stdout, /\(default:\s*0\.005\)/);
   assert.match(result.stdout, /200/);
   assert.doesNotMatch(result.stdout, /--httping|--cfcolo/);
 });

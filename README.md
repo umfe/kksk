@@ -6,7 +6,7 @@ npm i -g kksk
 
 ```sh
 kksk cfst
-kksk cfst --count 3 --max-delay 200 --max-loss 0 --min-speed 5
+kksk cfst --count 3 --max-delay 200 --max-loss 0 --min-speed 0.005
 kksk cfst --count 3 --ip-only > ips.txt
 ```
 
@@ -15,7 +15,7 @@ kksk cfst --count 3 --ip-only > ips.txt
 | `--min-delay <ms>` | `0` |
 | `--max-delay <ms>` | `9999` |
 | `--max-loss <rate>` | `0.99` |
-| `--min-speed <MBps>` | `5` MB/s |
+| `--min-speed <MBps>` | `0.005` MiB/s (5.12 KiB/s) |
 | `--count <number>` | `1` |
 | `--concurrency <number>` | `200` |
 | `--download-concurrency <number>` | `1` |
@@ -46,7 +46,8 @@ a time limit for sampling, not a requirement to download all 200,000,000 bytes.
 Average speed is the received body size in MiB (`1024 * 1024` bytes per MiB)
 divided by the time from receipt of HTTP 200 headers to the end of the sample
 (in seconds, with a minimum duration of 1 ms). An average equal to or above
-`--min-speed` passes the speed check.
+`--min-speed` passes the speed check. This comparison uses the unrounded speed;
+the results table rounds it to two decimal places for display.
 
 Testing stops once the requested number of addresses meet the speed threshold,
 and active downloads are cancelled. Results are ordered by success rate
@@ -70,7 +71,7 @@ proxy can intercept even direct IP connections and change the measured results.
 const { findCloudflareIps } = require("kksk/cfst");
 
 async function main() {
-  const { ips, results } = await findCloudflareIps({ count: 3, minSpeed: 5 });
+  const { ips, results } = await findCloudflareIps({ count: 3, minSpeed: 0.005 });
   console.log(ips);
   console.table(results);
 }
