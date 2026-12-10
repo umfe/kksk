@@ -7,9 +7,9 @@
 		"kksk": "dist/cli.js"
 	},
 	"exports": {
-		"./cfst": {
-			"types": "./dist/types/index.d.ts",
-			"default": "./dist/cfst.js"
+		"./*": {
+			"types": "./dist/public/*.d.ts",
+			"default": "./dist/public/*.js"
 		}
 	},
 	"files": [
@@ -19,7 +19,7 @@
 		"node": ">=20"
 	},
 	"scripts": {
-		"build": "tsup && tsc -p tsconfig.build.json",
+		"build": "tsup",
 		"dev": "tsup --watch",
 		"typecheck": "tsc --noEmit",
 		"test": "npm run build && node --test",
@@ -36,7 +36,7 @@
 	"devDependencies": {
 		"@types/node": "^20.19.43",
 		"tsup": "^9.0.0",
-		"typescript": "^7.0.2"
+		"typescript": "^6.0.3"
 	},
 	"dependencies": {
 		"commander": "^14.0.3"

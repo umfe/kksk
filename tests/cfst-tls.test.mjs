@@ -3,12 +3,13 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:https";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const certPath = fileURLToPath(new URL("./fixtures/cfst-cert.pem", import.meta.url));
 const keyPath = fileURLToPath(new URL("./fixtures/cfst-key.pem", import.meta.url));
-const apiPath = fileURLToPath(new URL("../dist/cfst.js", import.meta.url));
+const apiPath = createRequire(import.meta.url).resolve("kksk/cfst");
 
 async function runDownload(port, hostname, trustCertificate) {
   const script = `

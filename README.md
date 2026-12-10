@@ -71,3 +71,30 @@ the process exit code. Options use camelCase names (`maxDelay`, `maxLoss`,
 `downloadConcurrency`, etc.) and may include an `AbortSignal` as `signal` and an
 `onProgress` callback. `runCfst(candidates, options)` runs the same selection
 logic against a supplied IPv4 list. TypeScript declarations are included.
+
+TypeScript imports values and types from the same path:
+
+```ts
+import { findCloudflareIps, type CfstOptions } from "kksk/cfst";
+
+const options: Partial<CfstOptions> = { count: 3 };
+const { ips } = await findCloudflareIps(options);
+```
+
+## Adding a Public Module
+
+Add one entry file in `src/public/` per public module. For example, to expose
+`src/lookup/index.ts` as `kksk/lookup`, add `src/public/lookup.ts`:
+
+```ts
+export * from "../lookup";
+```
+
+`pnpm build` uses tsup to bundle the CLI and each public entry separately.
+For this example it writes `dist/public/lookup.js` and `dist/public/lookup.d.ts`;
+no package or build configuration changes are needed. Keep `src/public/` flat
+and put implementation files in `src/lookup/` so they do not become public
+subpaths. Modules can reuse export names: use an import alias or a namespace
+import to use both in one file. Restart `pnpm dev` after adding or removing an entry.
+
+`pnpm typecheck` and tsup's declaration build use the same TypeScript 6 installation.

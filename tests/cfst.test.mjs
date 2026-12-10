@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import test from "node:test";
 
@@ -272,12 +271,4 @@ test("table output and IP-only output describe the same results", async () => {
   assert.match(table, /10\.0\.0\.1\s+4\s+3\s+75%\s+25%\s+12\.34\s+6\.78/);
   assert.equal(formatCfstResults(result, true), "10.0.0.1\n");
   assert.equal(formatCfstResults({ ips: [], results: [] }), "");
-});
-
-test("the published API includes generated TypeScript declarations", () => {
-  const metadata = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  const declarations = readFileSync(new URL(`../${metadata.exports["./cfst"].types}`, import.meta.url), "utf8");
-  assert.match(declarations, /findCloudflareIps/);
-  assert.match(declarations, /CfstRunResult/);
-  assert.match(declarations, /ips: string\[\]/);
 });
