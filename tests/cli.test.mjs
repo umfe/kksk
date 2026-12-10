@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { isIPv4 } from "node:net";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -118,19 +119,26 @@ test("cfst writes detailed results to stdout and progress only to stderr", () =>
   assert.doesNotMatch(result.stderr, /MaxListenersExceededWarning/);
 });
 
-test("cfst IP-only output contains the requested number of addresses", () => {
+function assertIpLines(stdout, count) {
+  const lines = stdout.split("\n");
+  assert.equal(lines.pop(), "", "expected a newline after the last IP");
+  assert.equal(lines.length, count);
+  assert.ok(lines.every(isIPv4), `expected only IPv4 addresses: ${stdout}`);
+  assert.equal(new Set(lines).size, count);
+}
+
+test("cfst --ip-only writes one IPv4 per line to stdout and progress to stderr", () => {
   const result = runCli(["cfst", "--count", "3", "--ip-only"], tmpdir(), "full");
   assert.equal(result.status, 0, result.stderr);
-  const ips = result.stdout.trim().split("\n");
-  assert.equal(ips.length, 3);
-  assert.equal(new Set(ips).size, 3);
-  assert.ok(ips.every((ip) => /^\d+\.\d+\.\d+\.\d+$/.test(ip)));
+  assertIpLines(result.stdout, 3);
+  assert.match(result.stderr, /^TCP:/m);
+  assert.match(result.stderr, /^Download:/m);
 });
 
 test("cfst partial results exit successfully while no results exit with code one", () => {
   const partial = runCli(["cfst", "--count", "3", "--ip-only"], projectRoot, "partial");
   assert.equal(partial.status, 0, partial.stderr);
-  assert.equal(partial.stdout.trim().split("\n").length, 1);
+  assertIpLines(partial.stdout, 1);
 
   const empty = runCli(["cfst", "--ip-only"], projectRoot, "empty");
   assert.equal(empty.status, 1);

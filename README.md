@@ -7,7 +7,7 @@ npm i -g kksk
 ```sh
 kksk cfst
 kksk cfst --count 3 --max-delay 200 --max-loss 0 --min-speed 5
-kksk cfst --concurrency 200 --download-concurrency 1 --ip-only
+kksk cfst --count 3 --ip-only > ips.txt
 ```
 
 | Option | Default |
@@ -19,6 +19,7 @@ kksk cfst --concurrency 200 --download-concurrency 1 --ip-only
 | `--count <number>` | `1` |
 | `--concurrency <number>` | `200` |
 | `--download-concurrency <number>` | `1` |
+| `--ip-only` | off (print the results table) |
 
 The command samples one IPv4 address per `/24` from the bundled Cloudflare
 ranges (5956 candidates). Each address receives four TCP connection attempts on

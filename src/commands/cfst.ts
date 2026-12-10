@@ -89,7 +89,7 @@ export function createCfstCommand(): Command {
       parseNumber,
       DEFAULT_CFST_OPTIONS.downloadConcurrency,
     )
-    .option("--ip-only", "print only IP addresses, one per line")
+    .option("--ip-only", "write one IPv4 address per line to stdout (progress goes to stderr)")
     .action(async (options: CfstOptions & { ipOnly?: boolean }) => {
       const controller = new AbortController();
       const interrupt = () => controller.abort();
