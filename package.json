@@ -1,6 +1,6 @@
 {
 	"name": "kksk",
-	"version": "0.0.2",
+	"version": "0.0.3",
 	"description": "A modular command-line tool.",
 	"type": "commonjs",
 	"bin": {
