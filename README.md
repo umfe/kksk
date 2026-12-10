@@ -31,11 +31,22 @@ there is no lower limit.
 Eligible addresses are ordered by TCP success rate, then average latency.
 Downloads connect directly to each candidate IP while retaining
 `speed.cloudflare.com` as the HTTP Host and TLS SNI, with certificate verification
-enabled. The test URL is
-`https://speed.cloudflare.com/__down?bytes=200000000`; each download is limited
-to ten seconds. Speed is received bytes divided by the actual body-transfer time,
-in units of `1024 * 1024` bytes per second. Failed or empty downloads are never
-accepted, even when the minimum speed is zero.
+enabled. The test URL is `https://speed.cloudflare.com/__down?bytes=200000000`.
+The ten-second limit includes connecting and waiting for response headers. It is
+a time limit for sampling, not a requirement to download all 200,000,000 bytes.
+
+- If the response finishes normally before the deadline, the test uses the full
+  response without waiting for the rest of the ten seconds.
+- If the timer stops an active download, the test uses the body bytes received
+  so far. A partial download can still meet `--min-speed`.
+- If the connection fails, the response is cut short unexpectedly, or the request
+  is cancelled, the test discards any bytes received. Non-200 responses and empty
+  downloads never qualify, even with `--min-speed 0`.
+
+Average speed is the received body size in MiB (`1024 * 1024` bytes per MiB)
+divided by the time from receipt of HTTP 200 headers to the end of the sample
+(in seconds, with a minimum duration of 1 ms). An average equal to or above
+`--min-speed` passes the speed check.
 
 Testing stops once the requested number of addresses meet the speed threshold,
 and active downloads are cancelled. Results are ordered by success rate
